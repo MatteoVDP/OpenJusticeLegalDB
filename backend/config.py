@@ -5,6 +5,7 @@ class Settings:
         "DATABASE_URL",
         "postgresql+psycopg2://postgres:postgres@localhost:5432/openjustice",
     )
+    SQLITE_FALLBACK = os.getenv("SQLITE_FALLBACK", "sqlite:///./openjustice.db")
     PINECONE_API_KEY = os.getenv("PINECONE_API_KEY", "")
     PINECONE_ENV = os.getenv("PINECONE_ENV", "us-west1-gcp")
     PINECONE_INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "openjustice-legal")

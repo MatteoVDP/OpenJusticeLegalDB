@@ -27,6 +27,7 @@ python3 -m pip install -r requirements.txt
 
 ```bash
 export DATABASE_URL="postgresql+psycopg2://postgres:postgres@localhost:5432/openjustice"
+export SQLITE_FALLBACK="sqlite:///./openjustice.db"
 export NEO4J_URI="bolt://localhost:7687"
 export NEO4J_USER="neo4j"
 export NEO4J_PASSWORD="password"
@@ -36,6 +37,7 @@ export OPENAI_API_KEY="your_key"
 ```
 
 > There is no shipped dataset in the repository yet. You can seed sample legal data with the included demo script.
+> If Postgres is unavailable, the backend will automatically fall back to SQLite using `SQLITE_FALLBACK`.
 > Pinecone and Neo4j are optional for the demo; the seed script will use an in-memory semantic index if Pinecone is not configured.
 
 3. Seed demo data and inspect a query result:

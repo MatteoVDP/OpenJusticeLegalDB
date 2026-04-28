@@ -1,7 +1,14 @@
+import os
+import sys
 from flask import Flask, jsonify, request
 
-from .ingestion import initialize_storage, ingest_case, ingest_statute
-from .retrieval import LegalRetrievalService
+if __package__ is None:
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+
+from backend.ingestion import initialize_storage, ingest_case, ingest_statute
+from backend.retrieval import LegalRetrievalService
 
 app = Flask(__name__)
 service = LegalRetrievalService()
@@ -12,17 +19,27 @@ def create_app():
     return app
 
 
-@app.route("/search", methods=["POST"])
+@app.route("/search", methods=["GET", "POST"], strict_slashes=False)
 def search():
-    payload = request.json or {}
-    query = payload.get("query", "").strip()
+    if request.method == "POST":
+        payload = request.json or {}
+        query = payload.get("query", "").strip()
+    else:
+        query = request.args.get("query", "").strip()
+
     if not query:
         return jsonify({"error": "query is required"}), 400
+
     result = service.answer_query(query)
     return jsonify(result)
 
 
-@app.route("/ingest/statute", methods=["POST"])
+@app.route("/", methods=["GET"], strict_slashes=False)
+def root():
+    return jsonify({"status": "ok", "endpoints": ["/search", "/search?query=...", "/health"]})
+
+
+@app.route("/ingest/statute", methods=["POST"], strict_slashes=False)
 def ingest_statute_route():
     payload = request.json or {}
     node_id = payload.get("node_id")

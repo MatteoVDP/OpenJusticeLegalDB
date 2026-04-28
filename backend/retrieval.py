@@ -46,7 +46,7 @@ class LegalRetrievalService:
         if not node_ids:
             return []
         with SessionLocal() as session:
-            statement = select(LegalNode).filter(LegalNode.node_id.in_(node_ids)).options(joinedload(LegalNode.children))
+            statement = select(LegalNode).filter(LegalNode.node_id.in_(node_ids))
             return session.scalars(statement).all()
 
     def relational_expansion(self, seed_nodes: list[LegalNode]) -> list[LegalNode]:

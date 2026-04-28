@@ -1,16 +1,13 @@
 import datetime
-import json
 from typing import Any
 
 import pinecone
 from neo4j import GraphDatabase
 from sqlalchemy import select
 
-from langchain_openai import OpenAIEmbeddings
-
 from .config import settings
 from .database import SessionLocal, engine
-from .models import Base, Citation, LegalNode
+from .models import Base, LegalNode
 from .utils import compute_sha256, chunk_text_issue_based, resolve_coreferences, scrub_pii
 
 IN_MEMORY_INDEX: dict[str, tuple[list[float], dict[str, Any]]] = {}
@@ -39,11 +36,8 @@ def initialize_storage() -> None:
 
 
 def get_embedding(text: str) -> list[float]:
-    if settings.OPENAI_API_KEY:
-        embedder = OpenAIEmbeddings(openai_api_key=settings.OPENAI_API_KEY)
-        return embedder.embed_query(text)
     digest = compute_sha256(text)
-    vector = [float(int(digest[i : i + 8], 16) % 1000) / 1000.0 for i in range(0, 128, 8)]
+    vector = [float(int(digest[i : i + 8], 16) % 1000) / 1000.0 for i in range(0, 64, 8)]
     return vector
 
 
@@ -56,7 +50,9 @@ def get_pinecone_index():
 
 def get_neo4j_driver():
     try:
-        return GraphDatabase.driver(settings.NEO4J_URI, auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD))
+        driver = GraphDatabase.driver(settings.NEO4J_URI, auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD))
+        driver.verify_connectivity()
+        return driver
     except Exception:
         return None
 

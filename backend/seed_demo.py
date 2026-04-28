@@ -1,11 +1,23 @@
 import json
 
+from sqlalchemy import delete
+
+from backend.database import SessionLocal
 from backend.ingestion import initialize_storage, ingest_case, ingest_statute
+from backend.models import LegalNode
 from backend.retrieval import LegalRetrievalService
+
+
+def _clear_existing_demo_nodes():
+    demo_ids = ["statute:UJL:1", "case:UJL:2026-01"]
+    with SessionLocal() as session:
+        session.execute(delete(LegalNode).where(LegalNode.node_id.in_(demo_ids)))
+        session.commit()
 
 
 def seed_demo_data():
     initialize_storage()
+    _clear_existing_demo_nodes()
 
     statute = ingest_statute(
         node_id="statute:UJL:1",

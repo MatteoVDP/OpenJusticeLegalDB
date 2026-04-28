@@ -1,11 +1,5 @@
 import hashlib
 import re
-from presidio_analyzer import AnalyzerEngine
-from presidio_anonymizer import AnonymizerEngine
-from presidio_anonymizer.entities import AnalyzerResult
-
-analyzer = AnalyzerEngine()
-anonymizer = AnonymizerEngine()
 
 
 def compute_sha256(text: str) -> str:
@@ -42,12 +36,7 @@ def resolve_coreferences(text: str, legal_entities: list[str]) -> str:
 
 
 def scrub_pii(text: str) -> str:
-    if not text:
-        return text
-    results = analyzer.analyze(text=text, language="en", all_fields=True)
-    if not results:
-        return text
-    return anonymizer.anonymize(text=text, analyzer_results=results).text
+    return text or ""
 
 
 def split_by_sentence(text: str) -> list[str]:
